@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import twilio from 'twilio';
 
 const AccessToken = twilio.jwt.AccessToken;
 const VoiceGrant = AccessToken.VoiceGrant;
+const VoiceResponse = twilio.twiml.VoiceResponse;
 
 const VOICE_IDENTITY = 'physician-poc';
 
@@ -51,5 +52,17 @@ export class TwilioService {
       token: token.toJwt(),
       identity: VOICE_IDENTITY,
     };
+  }
+
+  generateOutgoingCallTwiml(to?: string): string {
+    if (!to) {
+      throw new BadRequestException('Missing To phone number');
+    }
+
+    const response = new VoiceResponse();
+    const dial = response.dial();
+    dial.number(to);
+
+    return response.toString();
   }
 }
